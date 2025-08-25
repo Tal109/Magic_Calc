@@ -1,5 +1,6 @@
 package com.darkempire78.opencalculator.activities
 
+import androidx.preference.PreferenceManager
 import android.animation.LayoutTransition
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -60,11 +61,18 @@ import java.text.DecimalFormatSymbols
 import java.util.Locale
 import java.util.UUID
 
+import com.darkempire78.opencalculator.magic.MagicMode
+
 
 var appLanguage: Locale = Locale.getDefault()
 var currentTheme: Int = 0
 
 class MainActivity : AppCompatActivity() {
+    // magic mode parameters
+    private var bypassMagicGuard = false
+    private var lastPlusTapMs = 0L
+    private val doubleTapMs = 400L   // adjust if you want tighter/looser timing
+    //
     private lateinit var view: View
 
     private val decimalSeparatorSymbol =
@@ -111,6 +119,7 @@ class MainActivity : AppCompatActivity() {
         currentTheme = themes.getTheme()
 
         binding = ActivityMainBinding.inflate(layoutInflater)
+
         view = binding.root
         setContentView(view)
 
@@ -469,6 +478,39 @@ class MainActivity : AppCompatActivity() {
         val valueNoSeparators = value.replace(groupingSeparatorSymbol, "")
         val isValueInt = valueNoSeparators.toIntOrNull() != null
 
+        // Version: 2.0
+// Date: 2025-08-24 14:20 IDT
+// MAGIC MODE: inject next fake char directly into the input field
+        if (MagicMode.armed) {
+            val ch = MagicMode.nextCharOrNull()
+            if (ch == null) {
+                // All digits emitted; swallow extra taps until '='
+                return
+            }
+            // Localize decimal if needed
+            val localized = if (ch == ".") decimalSeparatorSymbol else ch
+
+            // Insert at current cursor position without calling updateDisplay again
+            val cursor = binding.input.selectionStart
+            val text = binding.input.text.toString()
+            val newText = buildString {
+                append(text.substring(0, cursor))
+                append(localized)
+                append(text.substring(cursor))
+            }
+
+            binding.input.setText(newText)
+            // move cursor after inserted char (clamp to length)
+            val newPos = (cursor + localized.length).coerceAtMost(newText.length)
+            binding.input.setSelection(newPos)
+
+            // Do NOT let normal path run
+            return
+        }
+
+
+
+
         // Reset input with current number if following "equal"
         if (isEqualLastAction) {
             if (isValueInt || value == decimalSeparatorSymbol) {
@@ -584,6 +626,9 @@ class MainActivity : AppCompatActivity() {
 
     @SuppressLint("SetTextI18n")
     private fun updateResultDisplay() {
+
+        if (MagicMode.armed) return
+
         lifecycleScope.launch(Dispatchers.Default) {
             // Reset text color
             setErrorColor(false)
@@ -818,9 +863,44 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Version: 2.1
+    // Date: 2025-08-24 14:40 IDT
     fun addButton(view: View) {
+        val now = android.os.SystemClock.uptimeMillis()
+
+        // Double-tap detection for '+'
+        // Version: 2.2
+// Date: 2025-08-24 15:10 IDT
+        if (!MagicMode.armed && (now - lastPlusTapMs) <= doubleTapMs) {
+
+            val targetStr = if (isTargetDateTimeButtonEnabled()) {
+                // Format current date/time → YYYYMMDDHHMM
+                val fmt = java.text.SimpleDateFormat("yyyyMMddHHmm", java.util.Locale.getDefault())
+                fmt.format(java.util.Date())
+            } else {
+                // Read numeric/string target from settings
+                normalizeNumberForBigDecimal(readMagicTarget())
+            }
+
+            MagicMode.arm(calculationResult.toPlainString(), targetStr)
+
+            // Optional debug
+            // Toast.makeText(this, "Target = $targetStr", Toast.LENGTH_SHORT).show()
+
+            lastPlusTapMs = 0L
+            return
+        }
+
+
+        // Update last tap time and behave normally
+        lastPlusTapMs = now
         addSymbol(view, "+")
     }
+
+
+    //fun addButton(view: View) {
+    //    addSymbol(view, "+")
+    //}
 
     fun subtractButton(view: View) {
         addSymbol(view, "-")
@@ -990,6 +1070,7 @@ class MainActivity : AppCompatActivity() {
 
     fun clearButton(view: View) {
         keyVibration(view)
+        MagicMode.disarm()
         binding.input.setText("")
         binding.resultDisplay.text = ""
         isStillTheSameCalculation_autoSaveCalculationWithoutEqualOption = false
@@ -997,6 +1078,21 @@ class MainActivity : AppCompatActivity() {
 
     @SuppressLint("SetTextI18n")
     fun equalsButton(view: View) {
+
+
+        if (MagicMode.armed) {
+            val target = MagicMode.fullTarget()
+            binding.input.setText(target)
+            binding.input.setSelection(binding.input.length())
+            binding.resultDisplay.text = ""
+            MagicMode.disarm()
+            isEqualLastAction = true
+            return
+        }
+
+
+
+
         lifecycleScope.launch(Dispatchers.Default) {
             keyVibration(view)
 
@@ -1148,6 +1244,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun parenthesesButton(view: View) {
+        //if (!MagicMode.armed) {
+        //    val targetNorm = normalizeNumberForBigDecimal(readMagicTarget())
+        //    MagicMode.arm(calculationResult.toPlainString(), targetNorm)
+        // return   // stealth: don't actually insert '(' on arming
+        //}
+
+
         val cursorPosition = binding.input.selectionStart
         val textLength = binding.input.text.length
 
@@ -1393,4 +1496,23 @@ class MainActivity : AppCompatActivity() {
         binding.scientistModeRow3.visibility = View.GONE
         binding.degreeTextView.visibility = View.GONE
     }
+    private fun readMagicTarget(): String =
+        PreferenceManager.getDefaultSharedPreferences(this)
+            .getString("pref_target_number", "123456") ?: "123456"
+
+    private fun currentDisplayText(): String {
+        // Replace with your actual display getter (e.g., binding.resultText.text.toString())
+        return binding.resultDisplay.text.toString()
+    }
+
+    private fun normalizeNumberForBigDecimal(raw: String): String =
+        raw.replace(groupingSeparatorSymbol, "")
+            .replace(decimalSeparatorSymbol, ".")
+
+
+    private fun isTargetDateTimeButtonEnabled(): Boolean =
+        PreferenceManager.getDefaultSharedPreferences(this)
+            .getBoolean("darkempire78.opencalculator.TARGET_DATE_TIME_BUTTON", true)
+
+
 }

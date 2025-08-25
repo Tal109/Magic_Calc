@@ -28,6 +28,7 @@
 
         <item name="button_color">@color/button_color</item>
         <item name="button_symbol_color">@color/button_symbol_color</item>
+        <item name="button_symbol_2_color">@color/button_symbol_2_color</item>
         <item name="button_clear_color">@color/button_clear_color</item>
         <item name="button_equals_color">@color/button_equals_color</item>
         <item name="button_ripple_color">@color/button_ripple_color</item>
@@ -64,6 +65,8 @@
 
         <item name="button_color">@color/amoled_button_color</item>
         <item name="button_symbol_color">@color/amoled_button_symbol_color</item>
+        <item name="button_symbol_2_color">@color/amoled_button_symbol_2_color</item>
+
         <item name="button_clear_color">@color/amoled_button_clear_color</item>
         <item name="button_equals_color">@color/amoled_button_equals_color</item>
         <item name="button_ripple_color">@color/amoled_button_ripple_color</item>
@@ -88,6 +91,8 @@
 
         <item name="button_color">@color/material_dynamic_neutral95</item>
         <item name="button_symbol_color">@color/material_dynamic_secondary90</item>
+        <item name="button_symbol_2_color">@color/material_dynamic_secondary90</item>
+
         <item name="button_clear_color">@color/material_dynamic_tertiary90</item>
         <item name="button_equals_color">@color/material_dynamic_primary90</item>
 

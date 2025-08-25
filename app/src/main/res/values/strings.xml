@@ -4,6 +4,12 @@
     >
     <string name="app_name_display">Calculator</string>
 
+    <!-- Magic Mode -->
+    <string name="pref_key_target_number">pref_target_number</string>
+    <string name="pref_title_target_number">Magic target number</string>
+    <string name="pref_summary_target_number">Number to reach when Magic Mode is used</string>
+
+
     <!-- Numbers -->
     <string name="zero" translatable="false">0</string>
     <string name="one" translatable="false">1</string>
@@ -17,7 +23,7 @@
     <string name="nine" translatable="false">9</string>
 
     <!-- Symbols -->
-    <string name="clear" translatable="false">AC</string>
+    <string name="clear" translatable="false">C</string>
     <string name="leftParenthesis" translatable="false">(</string>
     <string name="rightParenthesis" translatable="false">)</string>
     <string name="parentheses" translatable="false">(‎ ‎ )</string>
@@ -84,6 +90,7 @@
     <string name="settings_category_formatting">FORMATTING</string>
     <string name="settings_category_history">HISTORY</string>
     <string name="settings_category_advanced">ADVANCED</string>
+    <string name="settings_category_magic">MAGIC</string>
 
     <string name="settings_general_language">Language</string>
 
@@ -167,6 +174,9 @@
     <string name="require_real_number">Real number required</string>
     <string name="settings_auto_save_calculation_without_equal_button">Automatically save calculations</string>
     <string name="settings_auto_save_calculation_without_equal_button_desc">Automatically save calculations in history without needing to click the equal button</string>
+    <string name="settings_target_date_time_button">Set target as date string </string>
+    <string name="settings_target_date_time_button_desc_on">Enabled</string>
+    <string name="settings_target_date_time_button_desc_off">Disabled</string>
     <string name="menu_donate">Support us</string>
     <string name="about_dialog_donation_close">Close</string>
     <string name="no_history_available">No History Available</string>

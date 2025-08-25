@@ -168,6 +168,28 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        app:title="@string/settings_category_magic"
+        app:color="?attr/text_color">
+
+        <SwitchPreferenceCompat
+            app:key="darkempire78.opencalculator.TARGET_DATE_TIME_BUTTON"
+            app:title="@string/settings_target_date_time_button"
+            app:summaryOn="@string/settings_target_date_time_button_desc_on"
+            app:summaryOff="@string/settings_target_date_time_button_desc_off"
+            app:singleLineTitle="false"
+            app:defaultValue="true"
+            app:widgetLayout="@drawable/material_switch" />
+
+        <EditTextPreference
+            android:key="@string/pref_key_target_number"
+            android:title="@string/pref_title_target_number"
+            android:summary="@string/pref_summary_target_number"
+            app:useSimpleSummaryProvider="true"
+            app:icon="@drawable/magic_hat_svgrepo_com"
+            android:defaultValue="972526606902" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         app:title="@string/settings_category_advanced"
         app:color="?attr/text_color">
 
